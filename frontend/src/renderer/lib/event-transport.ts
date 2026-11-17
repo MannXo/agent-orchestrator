@@ -4,6 +4,7 @@ import { eventStreamBaseUrl, getApiBaseUrl, hasTrustedApiBaseUrl, subscribeApiBa
 import { setEventsConnectionState } from "./events-connection";
 import { computeSseRetryDelayMs } from "./sse-backoff";
 import { workspaceQueryKey } from "../hooks/useWorkspaceQuery";
+import { keptArtifactsQueryKey } from "../hooks/useKeptArtifacts";
 import { sessionScmSummaryQueryKey } from "../hooks/useSessionScmSummary";
 import { conversationQueryKey, conversationQueryRoot, conversationSettled, refreshRemoteConversationOnce } from "../hooks/useConversation";
 import {
@@ -285,6 +286,8 @@ export function createEventTransport(queryClient: QueryClient): EventTransport {
 				if (workspaceInvalidationPending) {
 					invalidate(workspaceQueryKey);
 					invalidate(backgroundTasksQueryRoot);
+					// A deleted session or removed project changes what is kept.
+					invalidate(keptArtifactsQueryKey);
 					invalidate(sessionScmSummaryQueryKey());
 					invalidate(sessionUsageQueryRoot);
 					workspaceInvalidationPending = false;
